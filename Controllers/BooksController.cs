@@ -46,12 +46,26 @@ public class BooksController : Controller
     // GET: /Books/Create
     public IActionResult Create() => View();
 
+    private static void NormalizeFields(Book book)
+    {
+        book.Title  = book.Title?.Trim() ?? string.Empty;
+        book.Author = book.Author?.Trim() ?? string.Empty;
+        book.Genre  = book.Genre?.Trim() ?? string.Empty;
+        book.Notes  = string.IsNullOrWhiteSpace(book.Notes) ? null : book.Notes.Trim();
+    }
+
     // POST: /Books/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Title,Author,Genre,Pages,Status,Rating,DateAdded,Notes")] Book book)
     {
+        NormalizeFields(book);
+        if (string.IsNullOrEmpty(book.Title))
+            ModelState.AddModelError(nameof(Book.Title), "The Title field is required.");
+        if (string.IsNullOrEmpty(book.Author))
+            ModelState.AddModelError(nameof(Book.Author), "The Author field is required.");
         if (!ModelState.IsValid) return View(book);
+
         _db.Add(book);
         await _db.SaveChangesAsync();
         TempData["Message"] = $"Added \"{book.Title}\".";
@@ -72,6 +86,11 @@ public class BooksController : Controller
     public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Author,Genre,Pages,Status,Rating,DateAdded,Notes")] Book book)
     {
         if (id != book.Id) return NotFound();
+        NormalizeFields(book);
+        if (string.IsNullOrEmpty(book.Title))
+            ModelState.AddModelError(nameof(Book.Title), "The Title field is required.");
+        if (string.IsNullOrEmpty(book.Author))
+            ModelState.AddModelError(nameof(Book.Author), "The Author field is required.");
         if (!ModelState.IsValid) return View(book);
 
         try

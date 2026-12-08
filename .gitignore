@@ -20,5 +20,3 @@ out/
 # Rider
 *.sln.iml
 
-# Local editor artifacts
-.claude/
